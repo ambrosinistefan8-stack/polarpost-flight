@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#081320">
+  <title>Polarpost — St. Nick’s Final Approach</title>
+  <style>
+    :root { color-scheme: dark; font-family: "Aptos", "Trebuchet MS", system-ui, sans-serif; color: #f1f6f7; background: #07101b; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100svh; background: radial-gradient(ellipse at 15% 0%, #153140, transparent 45%), #07101b; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    button:focus-visible { outline: 3px solid #fff39b; outline-offset: 4px; }
+    button:disabled { cursor: default; opacity: .42; }
+    .shell { width: min(1120px, 100%); margin: auto; padding: 24px 24px 18px; }
+    .masthead { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 0 2px 16px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .stamp { display: grid; place-items: center; width: 39px; height: 39px; border: 1px solid #547987; border-radius: 50%; color: #9debd9; font-size: 23px; }
+    .brand strong { display: block; font-size: 1.04rem; letter-spacing: .14em; }
+    .brand small { display: block; margin-top: 2px; color: #a5bbc9; font-size: .77rem; }
+    .pause { border: 1px solid #425765; border-radius: 10px; padding: 8px 12px; background: #152736; font-size: .85rem; }
+    .scene { position: relative; isolation: isolate; height: clamp(420px, 62vh, 660px); overflow: hidden; border: 1px solid #385361; border-radius: 22px; background: #08192a; box-shadow: 0 30px 85px #02080f; }
+    canvas { display: block; width: 100%; height: 100%; }
+    .hud { position: absolute; inset: 12px 14px auto; display: flex; gap: 6px; pointer-events: none; justify-content: space-between; }
+    .metric { min-width: 88px; padding: 8px 12px 7px; border: 1px solid #75b5be46; border-radius: 10px; background: #091828ed; color: #f0f6fc; font-variant-numeric: tabular-nums; }
+    .metric small { display: block; margin-bottom: 2px; font-size: .67rem; color: #add0d1; }
+    .metric output { font-size: 1.25rem; font-weight: 800; }
+    .hud[hidden], .panel[hidden] { display: none; }
+    .panel { position: absolute; inset: 0; display: flex; align-items: center; padding: 32px 5.5%; background: linear-gradient(90deg, #05121efc, #05121eba 37%, #05121e13 77%); }
+    .panel-content { width: min(390px, 100%); }
+    .eyebrow { color: #a9e6df; font-size: .77rem; font-weight: 750; letter-spacing: .11em; margin: 0 0 10px; }
+    h1, h2 { margin: 0; line-height: .95; font-weight: 850; letter-spacing: -.05em; font-size: clamp(2.7rem, 7vw, 5.6rem); }
+    h2 { font-size: clamp(2.25rem, 5.6vw, 4.6rem); }
+    .subtitle { margin: 11px 0 0; color: #e2fcf6; font-weight: 700; font-size: clamp(1.02rem, 2.25vw, 1.42rem); }
+    .instructions { color: #cee1e8; line-height: 1.5; margin: 14px 0 18px; max-width: 29ch; }
+    .start { min-height: 44px; padding: 10px 18px; border-radius: 10px; border: 1px solid #b0fbed; color: #09241e; background: #aef7e5; font-weight: 850; box-shadow: 0 0 25px #75e0d432; }
+    .start:hover { background: #d4fff3; }
+    .result { color: #f3f8f9; font-size: 1.03rem; line-height: 1.48; margin: 13px 0 18px; }
+    .footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 7px 18px; margin-top: 12px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 9px 16px; align-items: center; color: #c0d0da; font-size: .8rem; }
+    .legend span { white-space: nowrap; }
+    .shape { display: inline-block; width: .73em; height: .73em; margin-right: .4em; border: 1px solid #ffdf9c; border-radius: 1px; background: #fdb95c; }
+    .ice { border-color: #d7bbff; background: #ab86f0; transform: rotate(45deg) scale(.83); }
+    .controls { display: flex; gap: 8px; }
+    .lane { min-width: 55px; min-height: 44px; border: 1px solid #537584; border-radius: 9px; background: #172d3c; font-size: 1.2rem; touch-action: manipulation; }
+    .lane:hover { background: #254453; }
+    .live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    @media (max-width: 570px) {
+      .shell { padding: 12px 10px 15px; }
+      .masthead { padding-bottom: 9px; }
+      .stamp { width: 31px; height: 31px; font-size: 18px; }
+      .brand { gap: 7px; }
+      .brand small { font-size: .7rem; }
+      .scene { height: clamp(405px, 66svh, 660px); border-radius: 15px; }
+      .panel { padding: 24px 8%; align-items: flex-start; padding-top: 54px; background: linear-gradient(180deg, #05121eed, #05121eb5 56%, #05121e00 89%); }
+      .panel-content { max-width: 275px; }
+      .hud { gap: 4px; inset: 8px 7px auto; }
+      .metric { padding: 5px 6px; min-width: 58px; }
+      .metric output { font-size: 1rem; }
+      .footer { gap: 10px; }
+      .controls { width: 100%; order: -1; }
+      .lane { flex: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <main class="shell" aria-label="Polarpost, St. Nick’s sleigh ride">
+    <header class="masthead">
+      <div class="brand"><span class="stamp" aria-hidden="true">✦</span><div><strong>POLARPOST</strong><small>St. Nick’s sleigh ride</small></div></div>
+      <button class="pause" id="pause" type="button" aria-keyshortcuts="Space Escape" disabled>Pause</button>
+    </header>
+    <section class="scene" aria-label="Flight path above a snowy Alpine village">
+      <canvas id="course" aria-hidden="true"></canvas>
+      <div class="hud" id="hud" hidden>
+        <div class="metric"><small>Score</small><output id="score" aria-live="off">0</output></div>
+        <div class="metric"><small>Time</small><output id="time" aria-live="off">40 s</output></div>
+        <div class="metric"><small>Streak</small><output id="chain" aria-live="off">×0</output></div>
+      </div>
+      <section class="panel" id="panel" aria-labelledby="start-title">
+        <div class="panel-content">
+          <p class="eyebrow" id="eyebrow">ST. NICK’S FINAL APPROACH</p>
+          <h1 id="start-title">Polarpost</h1>
+          <h2 id="state-title" hidden></h2>
+          <p class="subtitle" id="subtitle">40 seconds to touchdown.</p>
+          <p class="instructions" id="instructions">Switch lanes to catch golden parcels and dodge ice crystals.</p>
+          <p class="result" id="result" hidden></p>
+          <button class="start" id="start" type="button">Start flight</button>
+        </div>
+      </section>
+    </section>
+    <footer class="footer">
+      <div class="legend"><span><i class="shape" aria-hidden="true"></i> Catch parcels</span><span><i class="shape ice" aria-hidden="true"></i> Dodge ice</span><span>← → or A / D</span></div>
+      <div class="controls" aria-label="Lane controls">
+        <button class="lane" type="button" id="left" aria-label="Move one lane left" disabled>←</button>
+        <button class="lane" type="button" id="right" aria-label="Move one lane right" disabled>→</button>
+      </div>
+    </footer>
+    <div id="live" class="live" role="status" aria-live="polite"></div>
+  </main>
+  <script>
+    'use strict';
+    const byId = (id) => document.getElementById(id);
+    const canvas = byId('course');
+    const ctx = canvas.getContext('2d');
+    const ui = Object.fromEntries(['pause', 'hud', 'score', 'time', 'chain', 'panel', 'eyebrow', 'start-title', 'state-title', 'subtitle', 'instructions', 'result', 'start', 'left', 'right', 'live'].map((id) => [id, byId(id)]));
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const duration = 40;
+    const edge = 1;
+    let width = 0;
+    let height = 0;
+    let backdrop;
+    let screen = 'ready';
+    let elapsed = 0;
+    let previous = null;
+    let frameID = 0;
+    let lane = 0;
+    let sledLane = 0;
+    let score = 0;
+    let chain = 0;
+    let catches = 0;
+    let iceHits = 0;
+    let upcoming = [];
+    let active = [];
+    let feedback = null;
+    let best = 0;
+    try { best = Number(localStorage.getItem('polarpost-best-v1')) || 0; } catch {}
+
+    function seedRandom(seed) {
+      return () => {
+        seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+    }
+
+    function path(points) {
+      ctx.beginPath();
+      ctx.moveTo(points[0][0], points[0][1]);
+      for (const [x, y] of points.slice(1)) ctx.lineTo(x, y);
+    }
+
+    function polygon(points, color) {
+      path(points);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+
+    function line(points, color, thickness = 1) {
+      path(points);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = thickness;
+      ctx.stroke();
+    }
+
+    function ellipse(x, y, rx, ry, color) {
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+
+    function terrain(points, fill, snow) {
+      polygon([...points, [width, height], [0, height]], fill);
+      for (let i = 1; i < points.length - 1; i += 2) {
+        const [x, y] = points[i];
+        const [left, lowLeft] = points[i - 1];
+        const [right, lowRight] = points[i + 1];
+        polygon([[x, y], [x + (right - x) * .28, y + (lowRight - y) * .28], [x + 3, y + 12], [left + (x - left) * .72, y + (lowLeft - y) * .28]], snow);
+      }
+    }
+
+    function drawBackground() {
+      const horizon = height * .34;
+      const sky = ctx.createLinearGradient(0, 0, 0, height);
+      sky.addColorStop(0, '#090f29');
+      sky.addColorStop(.44, '#194653');
+      sky.addColorStop(1, '#0a182c');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, width, height);
+      const moonX = width * .82;
+      const moonY = height * .16;
+      const moonR = Math.min(width, height) * .084;
+      const halo = ctx.createRadialGradient(moonX, moonY, 0, moonX, moonY, moonR * 2.5);
+      halo.addColorStop(0, '#c5fff0a6');
+      halo.addColorStop(1, '#c5fff000');
+      ctx.fillStyle = halo;
+      ctx.fillRect(moonX - moonR * 2.5, moonY - moonR * 2.5, moonR * 5, moonR * 5);
+      ellipse(moonX, moonY, moonR, moonR, '#c2eae4');
+      ellipse(moonX - moonR * .25, moonY + moonR * .17, moonR * .24, moonR * .20, '#a6d2d3');
+      const rand = seedRandom(1407);
+      for (let i = 0; i < 115; i++) {
+        const x = rand() * width;
+        const y = rand() * horizon * 1.18;
+        const radius = (rand() * .9 + .35) * Math.min(1.25, width / 440);
+        if (Math.hypot(x - moonX, y - moonY) > moonR) ellipse(x, y, radius, radius, i % 9 ? '#c4e4e588' : '#ddfffa');
+      }
+      for (let i = 0; i < 11; i++) {
+        const arc = [];
+        for (let step = 0; step < 26; step++) {
+          const u = step / 25;
+          arc.push([u * width, horizon * (.58 + .22 * Math.sin(u * 7 - .44) + .092 * Math.sin(u * 14)) + i * (2 + u * 2)]);
+        }
+        line(arc, i % 2 ? '#a1f4cc15' : '#56f5ce1e', 1.2);
+      }
+      const ridges = [
+        [[0, .36], [.13, .25], [.26, .38], [.38, .23], [.5, .39], [.65, .25], [.78, .37], [.90, .21], [1, .37]],
+        [[0, .43], [.19, .32], [.3, .45], [.42, .35], [.52, .46], [.70, .29], [.81, .42], [.94, .34], [1, .43]],
+        [[0, .47], [.14, .40], [.26, .52], [.39, .43], [.51, .52], [.68, .44], [.82, .52], [.9, .40], [1, .47]],
+      ];
+      terrain(ridges[0].map(([x, y]) => [x * width, y * height]), '#294e62', '#97c8cf');
+      terrain(ridges[1].map(([x, y]) => [x * width, y * height]), '#1b3b52', '#639aad');
+      terrain(ridges[2].map(([x, y]) => [x * width, y * height]), '#153145', '#4c788d');
+      for (let i = 0; i < 24; i++) {
+        const side = i < 12 ? -1 : 1;
+        const v = rand();
+        const x = width * (.5 + side * (.16 + rand() * .33));
+        const y = height * (.47 + v * .43);
+        if (i % 3) drawPine(x, y, 8 + v * 42, i % 2 === 0);
+        else drawHouse(x, y, 7 + v * 16);
+      }
+    }
+
+    function drawPine(x, y, size, light) {
+      line([[x, y], [x, y - size]], '#244352', Math.max(1, size * .05));
+      for (let i = 0; i < 3; i++) {
+        const top = y - size * (1.05 - i * .24);
+        const span = size * (.18 + i * .077);
+        const bottom = y - size * (.55 - i * .24);
+        polygon([[x, top], [x + span, bottom], [x, bottom - size * .045], [x - span, bottom]], light ? '#203f51' : '#10293c');
+        line([[x, top + size * .036], [x - span * .94, bottom - size * .025]], '#7aa4b7', Math.max(1, size * .044));
+      }
+    }
+
+    function drawHouse(x, y, s) {
+      polygon([[x - s, y - s], [x + s, y - s], [x + s, y], [x - s, y]], '#24334b');
+      polygon([[x - s * 1.24, y - s * .90], [x, y - s * 1.86], [x + s * 1.24, y - s * .90]], '#aecfdc');
+      ctx.fillStyle = '#ffd18c';
+      ctx.fillRect(x - s * .58, y - s * .64, s * .32, s * .32);
+      ctx.fillRect(x + s * .25, y - s * .64, s * .32, s * .32);
+    }
+
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      width = Math.max(1, rect.width);
+      height = Math.max(1, rect.height);
+      const dpr = Math.min(1.75, window.devicePixelRatio || 1);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawBackground();
+      backdrop = document.createElement('canvas');
+      backdrop.width = canvas.width;
+      backdrop.height = canvas.height;
+      backdrop.getContext('2d').drawImage(canvas, 0, 0);
+      render();
+    }
+
+    function project(position, depth) {
+      const magnification = depth * depth * .88 + .12;
+      const span = width * (width < 570 ? .40 : .34);
+      return [width * .55 + position * span * magnification, height * (.39 + .51 * depth * depth)];
+    }
+
+    function drawCourse() {
+      polygon([project(-1.5, 0), project(1.5, 0), project(1.5, 1), project(-1.5, 1)], '#102d437f');
+      const selected = screen === 'ready' ? .65 : lane;
+      polygon([project(selected - .40, 0), project(selected + .40, 0), project(selected + .40, 1), project(selected - .40, 1)], '#54e9e619');
+      for (const bound of [-1.5, -.5, .5, 1.5]) {
+        const outside = Math.abs(bound) > 1;
+        line([project(bound, 0), project(bound, 1)], outside ? '#8cfcea9a' : '#80d6ed60', outside ? 1.6 : 1);
+      }
+      for (let i = 0; i < 15; i++) {
+        const offset = reducedMotion.matches ? 0 : (elapsed * .27) % (1 / 15);
+        const d = .11 + (i / 15 + offset) * .89;
+        line([project(-1.5, d), project(1.5, d)], `rgba(108,207,225,${.10 + d * .18})`);
+      }
+      for (const p of [-1, 0, 1]) {
+        const [x, y] = project(p, .94);
+        const s = Math.min(width, height) * .028;
+        line([[x - s, y], [x, y - s * .47], [x + s, y]], p === selected ? '#baffed' : '#79bdc980', 1.4);
+      }
+    }
+
+    function drawParcel(x, y, size) {
+      const s = size;
+      ellipse(x, y + s * .90, s * .90, s * .22, '#030c17a8');
+      polygon([[x - s, y - s * .44], [x, y - s], [x + s, y - s * .44], [x, y]], '#ffe2a1');
+      polygon([[x - s, y - s * .44], [x, y], [x, y + s], [x - s, y + s * .58]], '#e5a34e');
+      polygon([[x, y], [x + s, y - s * .44], [x + s, y + s * .58], [x, y + s]], '#b97523');
+      line([[x, y - s * .96], [x, y + s * .99]], '#fffdcf', Math.max(1, .16 * s));
+      line([[x - s * .92, y - .44 * s], [x + s * .46, y - .70 * s]], '#fffdcf', Math.max(1, .13 * s));
+      line([[x - s * .40, y - s * 1.22], [x, y - s * .98], [x + s * .40, y - s * 1.22]], '#ffedab', Math.max(1, .13 * s));
+    }
+
+    function drawIce(x, y, s) {
+      ellipse(x, y + s * .9, s * .95, s * .25, '#10002664');
+      polygon([[x, y - s * 1.20], [x + s * .85, y - s * .20], [x + s * .55, y + s * .62], [x, y + s], [x - s * .66, y + s * .30], [x - s * .90, y - s * .28]], '#ab81eb');
+      polygon([[x, y - s * 1.20], [x, y + s], [x - s * .66, y + s * .30], [x - s * .90, y - s * .28]], '#e0bcff');
+      polygon([[x, y - s * 1.20], [x + s * .85, y - s * .20], [x + s * .20, y - s * .27]], '#faf0ff');
+      line([[x - s * .70, y - s * .24], [x + s * .53, y + s * .44]], '#573091', Math.max(1, s * .115));
+    }
+
+    function drawSled(position, depth = .86) {
+      const [x, y] = project(position, depth);
+      const size = Math.min(width, height) * .10;
+      const bob = reducedMotion.matches ? 0 : Math.sin(elapsed * 8) * size * .049;
+      ctx.save();
+      ctx.translate(x, y - size * .20 + bob);
+      ctx.scale(size, size);
+      ellipse(0, .40, .91, .21, '#75f9e851');
+      line([[-.91, .31], [-.64, .47], [.56, .49], [.78, .30]], '#91f8ff', .043);
+      line([[-.91, .31], [-.64, .47], [.56, .49], [.78, .30]], '#95f4fc5a', .104);
+      polygon([[-.91, -.06], [-.48, -.28], [.25, -.30], [.79, -.07], [.47, .27], [-.45, .28]], '#b85562');
+      polygon([[-.91, -.06], [-.48, -.28], [.25, -.30], [.79, -.07], [.37, .01], [-.38, .035]], '#f48f91');
+      polygon([[-.91, -.06], [-.38, .035], [.37, .01], [.79, -.07], [.47, .27], [-.45, .28]], '#963646');
+      line([[-.89, -.04], [-.40, .06], [.37, .04], [.77, -.05]], '#ffd497', .041);
+      polygon([[-.35, -.40], [-.18, -.58], [.13, -.60], [.32, -.38], [.28, -.16], [-.31, -.15]], '#cc5360');
+      ellipse(-.01, -.62, .216, .245, '#f2bcac');
+      polygon([[-.178, -.623], [-.09, -.58], [.015, -.601], [.135, -.572], [.18, -.65], [.206, -.504], [.145, -.401], [.005, -.345], [-.15, -.435], [-.206, -.538]], '#fff4eb');
+      ellipse(-.08, -.645, .019, .024, '#2c1d29');
+      ellipse(.062, -.649, .019, .024, '#2c1d29');
+      polygon([[-.25, -.731], [-.215, -.934], [-.058, -1.087], [.124, -.994], [.22, -.813], [.21, -.716]], '#de5865');
+      polygon([[-.25, -.733], [.21, -.729], [.23, -.65], [-.257, -.66]], '#fff4eb');
+      ellipse(-.057, -1.08, .065, .055, '#ffeacb');
+      ellipse(-.52, -.347, .20, .18, '#c79359');
+      polygon([[-.70, -.37], [-.68, -.55], [-.55, -.60], [-.40, -.54], [-.36, -.36]], '#d4ac70');
+      line([[-.67, -.53], [-.41, -.53]], '#8c613e', .039);
+      ctx.restore();
+    }
+
+    function render() {
+      if (!backdrop) return;
+      ctx.drawImage(backdrop, 0, 0, width, height);
+      drawCourse();
+      if (screen === 'ready') {
+        for (const [p, d, type] of [[-.8, .54, 'parcel'], [.05, .67, 'ice'], [.98, .47, 'parcel']]) {
+          const [x, y] = project(p, d);
+          (type === 'parcel' ? drawParcel : drawIce)(x, y, Math.min(width, height) * (.012 + d * .033));
+        }
+        drawSled(width < 570 ? .63 : .74);
+        return;
+      }
+      const sorted = [...active].sort((a, b) => a.depth - b.depth);
+      for (const item of sorted) {
+        const [x, y] = project(item.lane, item.depth);
+        const size = Math.min(width, height) * (.004 + item.depth * item.depth * .038);
+        (item.kind === 'parcel' ? drawParcel : drawIce)(x, y, size);
+      }
+      drawSled(sledLane);
+      if (feedback && elapsed - feedback.at < .8) {
+        const [x, y] = project(lane, .86);
+        ctx.font = 'bold 14px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = feedback.bad ? '#edcaff' : '#ffdfa0';
+        ctx.fillText(feedback.text, x, y - 58);
+      }
+    }
+
+    function buildSchedule() {
+      const rand = seedRandom(48807);
+      const entries = [];
+      let nextLane = 0;
+      for (let t = .18, index = 0; t < duration - 2.6; index++) {
+        if (index) nextLane = Math.max(-1, Math.min(1, nextLane + (rand() < .35 ? -1 : rand() < .62 ? 1 : 0)));
+        entries.push({ at: t, lane: nextLane, kind: 'parcel' });
+        if (index > 2 && index % 3 !== 1) {
+          const other = [-1, 0, 1].filter((candidate) => candidate !== nextLane);
+          entries.push({ at: t + .13, lane: other[rand() < .5 ? 0 : 1], kind: 'ice' });
+        }
+        t += Math.max(.75, 1.16 - index * .014) + rand() * .20;
+      }
+      return entries;
+    }
+
+    function refreshHud() {
+      ui.score.textContent = score;
+      ui.time.textContent = `${Math.max(0, Math.ceil(duration - elapsed))} s`;
+      ui.chain.textContent = `×${chain}`;
+    }
+
+    function showState(mode) {
+      const ready = mode === 'ready';
+      const finished = mode === 'finished';
+      ui.panel.hidden = mode === 'playing';
+      ui.hud.hidden = mode !== 'playing';
+      ui['start-title'].hidden = !ready;
+      ui['state-title'].hidden = ready;
+      ui.subtitle.hidden = !ready;
+      ui.instructions.hidden = !ready;
+      ui.result.hidden = !finished;
+      ui['state-title'].textContent = finished ? 'Landed!' : 'Paused';
+      ui.eyebrow.textContent = ready ? 'ST. NICK’S FINAL APPROACH' : finished ? 'DELIVERY COMPLETE' : 'FLIGHT ON HOLD';
+      ui.start.textContent = ready ? 'Start flight' : finished ? 'Fly again' : 'Resume flight';
+      ui.panel.setAttribute('aria-labelledby', ready ? 'start-title' : 'state-title');
+      ui.pause.disabled = ready || finished;
+      ui.pause.textContent = mode === 'paused' ? 'Resume' : 'Pause';
+      ui.left.disabled = mode !== 'playing';
+      ui.right.disabled = mode !== 'playing';
+    }
+
+    function announce(text) { ui.live.textContent = text; }
+
+    function laneName(position) {
+      return position === -1 ? 'left lane' : position === 0 ? 'middle lane' : 'right lane';
+    }
+
+    function focusButton(button) { button.focus({ preventScroll: true }); }
+
+    function begin() {
+      score = chain = catches = iceHits = elapsed = lane = sledLane = 0;
+      feedback = null;
+      active = [];
+      upcoming = buildSchedule();
+      refreshHud();
+      resume('Flight started. Middle lane. 40 seconds to touchdown.');
+    }
+
+    function resume(message = 'Flight resumed.') {
+      screen = 'playing';
+      previous = null;
+      showState(screen);
+      announce(message);
+      focusButton(ui.pause);
+      frameID = requestAnimationFrame(tick);
+    }
+
+    function pause() {
+      if (screen !== 'playing') return;
+      screen = 'paused';
+      cancelAnimationFrame(frameID);
+      showState(screen);
+      announce('Flight paused.');
+      focusButton(ui.start);
+    }
+
+    function finish() {
+      screen = 'finished';
+      best = Math.max(best, score);
+      try { localStorage.setItem('polarpost-best-v1', String(best)); } catch {}
+      const parcelLabel = catches === 1 ? 'parcel' : 'parcels';
+      ui.result.textContent = `${score} ${score === 1 ? 'point' : 'points'} · ${catches} ${parcelLabel} · ${iceHits} ice ${iceHits === 1 ? 'hit' : 'hits'}. Best score ${best}.`;
+      showState(screen);
+      announce(`Landed. ${ui.result.textContent}`);
+      focusButton(ui.start);
+    }
+
+    function tick(now) {
+      if (screen !== 'playing') return;
+      const delta = previous === null ? 0 : Math.min((now - previous) / 1000, .06);
+      previous = now;
+      elapsed += delta;
+      sledLane = reducedMotion.matches ? lane : sledLane + (lane - sledLane) * Math.min(1, delta * 19);
+      while (upcoming.length && upcoming[0].at <= elapsed) active.push(upcoming.shift());
+      for (const item of active) {
+        item.depth = Math.min(1.03, .04 + (elapsed - item.at) / 2.30);
+        if (item.kind === 'parcel' && !item.called && item.depth >= .29) {
+          item.called = true;
+          announce(`Parcel in the ${laneName(item.lane)}.`);
+        }
+        if (item.counted || item.depth < .86) continue;
+        item.counted = true;
+        if (item.lane !== lane) {
+          if (item.kind === 'parcel') chain = 0;
+          continue;
+        }
+        item.hit = true;
+        if (item.kind === 'parcel') {
+          catches++;
+          chain++;
+          const points = 10 + Math.min(20, (chain - 1) * 2);
+          score += points;
+          feedback = { text: `+${points}`, at: elapsed };
+        } else {
+          iceHits++;
+          chain = 0;
+          score = Math.max(0, score - 15);
+          feedback = { text: 'Ice!', at: elapsed, bad: true };
+        }
+      }
+      active = active.filter((item) => item.depth < 1 && !item.hit);
+      refreshHud();
+      render();
+      if (elapsed >= duration) finish();
+      else frameID = requestAnimationFrame(tick);
+    }
+
+    function move(step) {
+      if (screen !== 'playing') return;
+      const next = Math.max(-edge, Math.min(edge, lane + step));
+      if (next === lane) return;
+      lane = next;
+      announce(`Now in the ${laneName(lane)}.`);
+    }
+
+    ui.start.addEventListener('click', () => screen === 'paused' ? resume() : begin());
+    ui.pause.addEventListener('click', () => screen === 'paused' ? resume() : pause());
+    ui.left.addEventListener('click', () => move(-1));
+    ui.right.addEventListener('click', () => move(1));
+    window.addEventListener('keydown', (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const key = event.key.toLowerCase();
+      if (screen === 'playing' && ['arrowleft', 'arrowright', 'a', 'd'].includes(key)) {
+        event.preventDefault();
+        if (!event.repeat) move(['arrowleft', 'a'].includes(key) ? -1 : 1);
+      }
+      if (event.repeat || key !== 'escape' && key !== ' ') return;
+      if (key === ' ' && (screen === 'ready' || screen === 'finished')) return;
+      event.preventDefault();
+      if (screen === 'paused') resume();
+      else pause();
+    });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+    new ResizeObserver(resize).observe(canvas);
+    resize();
+  </script>
+</body>
+</html>
